@@ -1,39 +1,46 @@
 # Vectorisation-SSE
 
-Projet C de comparaison de plusieurs implementations de multiplication de matrices, de la version naive a des versions SSE vectorisees.
+Projet C de benchmark de multiplication de matrices: version naive, version scalaire optimisee et versions SSE vectorisees.
 
-## 1. Structure
+## Objectif
 
-Le code est dans `Saadate_Sedkaoui_TpSSE/TP2/src/`:
+Mesurer l'impact des optimisations CPU sur une operation numerique lourde:
 
-- `matmul.c`: programme principal de benchmark
-- `naive.c`: version de reference
-- `scalar_reorg.c`: reorganisation des boucles
-- `sse_vectoriel.c`: version SSE (plusieurs tailles de blocs)
-- `sse_block.c`: version bloc + SSE
+- reorganisation des boucles
+- vectorisation SSE
+- blocage cache (tiling)
 
-## 2. Objectif
+## Arborescence
 
-Comparer:
+```text
+TP2/
+	src/
+		matmul.c         # pilote benchmark
+		naive.c          # version de reference
+		scalar_reorg.c   # optimisation scalaire
+		sse_vectoriel.c  # SSE vectoriel
+		sse_block.c      # SSE + blocage cache
+	README.md
+RAPPORT_TP_SSE.pdf
+```
 
-- temps d'execution,
-- validite numerique,
-- speedup de chaque version versus la version naive.
+## Prerequis
 
-## 3. Prerequis
+- CPU x86/x86_64 supportant SSE
+- GCC ou Clang
+- Environnement Linux/WSL ou MinGW
 
-- GCC/Clang avec support SSE
-- Systeme x86/x86_64
+## Compilation
 
-## 4. Compilation (sans Makefile)
-
-Depuis `Saadate_Sedkaoui_TpSSE/TP2`:
+Compilation manuelle:
 
 ```bash
 gcc -O2 -msse -msse2 -msse3 -o matmul.exe src/naive.c src/scalar_reorg.c src/sse_vectoriel.c src/sse_block.c src/matmul.c
 ```
 
-## 5. Execution
+Depuis `TP2/`.
+
+## Execution
 
 ```bash
 ./matmul.exe
@@ -41,20 +48,40 @@ gcc -O2 -msse -msse2 -msse3 -o matmul.exe src/naive.c src/scalar_reorg.c src/sse
 
 Le programme:
 
-1. genere des matrices aleatoires,
-2. calcule une reference naive,
-3. execute les versions optimisees,
-4. verifie les erreurs et affiche les speedups.
+1. genere des matrices aleatoires.
+2. calcule une reference naive.
+3. execute les variantes optimisees.
+4. compare la validite numerique.
+5. affiche temps et speedups.
 
-## 6. Parametres techniques
+## Variantes comparees
 
-Dans `src/matmul.c`:
+1. `naive.c`: boucles i-j-k.
+2. `scalar_reorg.c`: ordre de boucles optimise.
+3. `sse_vectoriel.c`: intrinsics SSE sur vecteurs float.
+4. `sse_block.c`: approche par blocs + SSE.
 
-- `DIM` (dimension, par defaut 2048)
-- `BLOCK_SIZE` (taille de bloc, par defaut 64)
+## Parametres experimentaux
 
-## 7. Notes de benchmark
+Dans `TP2/src/matmul.c`:
 
-- Fermer les processus lourds pendant les mesures.
-- Faire plusieurs runs et moyenner.
-- Comparer sur la meme machine pour des resultats coherents.
+- `DIM` (taille matrice, ex. 2048)
+- `BLOCK_SIZE` (taille bloc cache, ex. 64)
+
+## Conseils benchmark
+
+- Fermer les applications en arriere-plan.
+- Lancer plusieurs iterations et moyenner.
+- Comparer uniquement sur la meme machine.
+- Verifier que la frequence CPU n'est pas bridee.
+
+## Resultats attendus
+
+- Scalar reorg plus rapide que naive.
+- SSE nettement plus rapide que scalar.
+- SSE + blocking souvent la meilleure option sur grandes matrices.
+
+## Livrables
+
+- Code source C
+- Rapport `RAPPORT_TP_SSE.pdf`
